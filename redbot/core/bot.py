@@ -2275,7 +2275,15 @@ class Red(
 
     async def close(self):
         """Logs out of Discord and closes all connections."""
-        await super().close()
+        try:
+            await super().close()
+        except AttributeError as e:
+            if "'Red' object has no attribute '_AutoShardedClient__queue'" in str(e):
+                # The client never finished starting up, so the queue was never created.
+                pass
+            else:
+                raise e
+
         await _drivers.get_driver_class().teardown()
         try:
             if self.rpc_enabled:
